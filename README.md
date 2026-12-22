@@ -1,14 +1,15 @@
 # Responding to a Nation-State Cyber Attack
 
-In this simulated nation-state attack, an intruder compromised the Linux server used to access South Udan’s Tridanium processing plant. I investigated how the intruder gained control of the server and what it would take to restore secure access.
+For my second project in Udacity’s Security Engineer Nanodegree, I investigated a simulated attack on the Linux server used to access South Udan’s Tridanium processing plant.
 
 ## Executive summary
 
-The first alert flagged failed SSH logins. I traced one of those attempts to a successful sign-in on the same connection three seconds later. Within 31 seconds of signing in, the intruder had gained root access and created an account called `darklord`.
+The project gave me a chance to test two things on the same server. Could I detect what the initial scan missed? Would the web service still work after I restricted its privileges?
 
-My review of the server’s Downloads directory uncovered a fourth suspicious file beyond the three flagged by ClamAV. I wrote a YARA rule for a domain embedded in `SSH-One` and tested it against all eight files. Only `SSH-One` matched.
-
-I removed `darklord` and verified that direct SSH login as root was disabled. I also confirmed that Apache continued serving requests after its workers moved to a dedicated account. A second account still had unexplained root privileges, so I recommended keeping the server isolated pending a trusted rebuild.
+- **Log analysis** — I traced a successful SSH login through the authentication logs. Within 31 seconds the intruder had opened a root session and created a new account.
+- **Detection engineering** — ClamAV flagged three of eight files. I wrote a YARA rule for a domain embedded in a fourth file and tested it against all eight. Only `SSH-One` matched.
+- **Access control** — I verified that the unauthorized account was gone and checked the effective SSH configuration to confirm that direct root login was disabled.
+- **Server hardening** — I moved Apache workers to a dedicated account and checked their running identities. A local request returned `HTTP 200 OK` with the Apache version hidden.
 
 ---
 
