@@ -1,0 +1,31 @@
+Sat Dec 19 09:25:09 PST 2026
+rule SouthUdan_Callout {
+    meta:
+        author = "Hussain"
+        description = "Detects the domain embedded in SSH-One"
+        source = "Udacity lab - static file analysis"
+    strings:
+        $domain = "darkl0rd.com" ascii nocase
+    condition:
+        $domain
+}
+11296d1975fc9aedc569e8615e58b31748807a2d4004884c3357a53f62fd807d  callout-review.yar
+/home/ubuntu/Downloads/moni.lod: OK
+/home/ubuntu/Downloads/notes.txt: OK
+/home/ubuntu/Downloads/SSH-One: YARA.SouthUdan_Callout.UNOFFICIAL FOUND
+/home/ubuntu/Downloads/gates.lod: OK
+/home/ubuntu/Downloads/ft32: OK
+/home/ubuntu/Downloads/ft64: OK
+/home/ubuntu/Downloads/wipefs: OK
+/home/ubuntu/Downloads/tmplog: OK
+
+----------- SCAN SUMMARY -----------
+Known viruses: 1
+Engine version: 0.100.3
+Scanned directories: 1
+Scanned files: 8
+Infected files: 1
+Data scanned: 2.40 MB
+Data read: 2.40 MB (ratio 1.00:1)
+Time: 0.927 sec (0 m 0 s)
+status=1

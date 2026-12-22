@@ -1,0 +1,29 @@
+﻿Fri Dec 18 14:18:58 PST 2026
+Server version: Apache/2.4.7 (Ubuntu)
+Server built:   Apr  3 2019 18:04:59
+uid=995(apache-user) gid=997(apache-group) groups=997(apache-group),999(ossec)
+apache-user apache-group 755 /var/www/html
+root root 755 /etc/apache2
+root root 755 /usr/sbin/apache2
+export APACHE_RUN_USER=apache-user
+export APACHE_RUN_GROUP=apache-group
+export APACHE_RUN_DIR=/var/run/apache2$SUFFIX
+User ${APACHE_RUN_USER}
+Group ${APACHE_RUN_GROUP}
+ServerTokens Prod
+ServerSignature Off
+ * Restarting web server apache2
+   ...done.
+  UID USER            GROUP           CMD
+    0 root            root            /usr/sbin/apache2 -k start
+  995 apache-user     apache-group    /usr/sbin/apache2 -k start
+  995 apache-user     apache-group    /usr/sbin/apache2 -k start
+  995 apache-user     apache-group    /usr/sbin/apache2 -k start
+  HTTP/1.1 200 OK
+  Server: Apache
+LibClamAV Warning: **************************************************
+LibClamAV Warning: ***  The virus database is older than 7 days!  ***
+LibClamAV Warning: ***   Please update it as soon as possible.    ***
+LibClamAV Warning: **************************************************
+  RSS     ELAPSED STAT
+721892      07:51 R

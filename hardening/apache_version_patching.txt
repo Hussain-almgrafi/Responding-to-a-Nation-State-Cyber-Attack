@@ -1,0 +1,10 @@
+Apache version disclosure | Hussain | Ubuntu lab | 18 December 2026 PST
+apache2ctl -v reported Apache/2.4.7 (Ubuntu).
+File: /etc/apache2/conf-available/security.conf
+Changed ServerTokens OS to ServerTokens Prod.
+Changed ServerSignature On to ServerSignature Off.
+The first directive limits the HTTP Server header to the product name.
+The second removes the footer on server-generated pages.
+apache2ctl configtest returned Syntax OK. Apache restarted successfully.
+GET /ossec/ returned HTTP/1.1 200 OK and Server: Apache.
+This reduces version disclosure. The installed software still needs patching.

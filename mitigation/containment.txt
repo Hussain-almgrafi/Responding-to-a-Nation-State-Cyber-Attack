@@ -1,0 +1,16 @@
+﻿permitrootlogin no
+uid=1001(darklord) gid=1001(darklord) groups=1001(darklord)
+darklord absent
+tcp        0      0 0.0.0.0:22              0.0.0.0:*               LISTEN      943/sshd        
+tcp6       0      0 :::22                   :::*                    LISTEN      943/sshd        
+-rw-r----- 2 ossec ossec 9966 Dec 18 14:18 /var/ossec/logs/alerts/alerts.log
+uid=33(www-data) gid=33(www-data) groups=33(www-data),999(ossec)
+LibClamAV Warning: **************************************************
+LibClamAV Warning: ***  The virus database is older than 7 days!  ***
+LibClamAV Warning: ***   Please update it as soon as possible.    ***
+LibClamAV Warning: **************************************************
+STAT     ELAPSED   RSS %CPU
+R          06:34 685324 31.7
+drwxrwxrwx 2 root root 4096 Dec 18 14:14 /var/www/html/ossec/tmp
+ossec:x:999:www-data,apach,apache
+drwxr-xr-x 8 root root 4096 Jun 10  2020 /var/www/html/ossec

@@ -1,0 +1,23 @@
+﻿  PID     ELAPSED STAT   RSS COMMAND
+ 2633       09:00 R    842676 clamscan -r /home/ubuntu/Downloads/
+ 2634       09:00 S       64 tee IR-Hussain/clamAV_report.txt
+** Alert 1797632121.7189: - syslog,sshd,authentication_success,
+2026 Dec 18 14:15:21 ubuntu-VirtualBox->/var/log/auth.log
+Rule: 5715 (level 3) -> 'SSHD authentication success.'
+Src IP: 192.168.56.102
+User: ubuntu
+Dec 18 14:15:20 ubuntu-VirtualBox sshd[2876]: Accepted password for ubuntu from 192.168.56.102 port 45999 ssh2
+Dec 18 14:15:20 ubuntu-VirtualBox sshd[2876]: pam_unix(sshd:session): session opened for user ubuntu by (uid=0)
+
+ossec-alerts-22.log
+2020 Sep 22 10:53:57 ubuntu-VirtualBox->/var/log/auth.log
+Sep 22 10:53:54 ubuntu-VirtualBox sshd[2843]: Failed password for ubuntu from 192.168.56.1 port 58331 ssh2
+Sep 22 10:53:57 ubuntu-VirtualBox sshd[2843]: Accepted password for ubuntu from 192.168.56.1 port 58331 ssh2
+Sep 22 10:53:57 ubuntu-VirtualBox sshd[2843]: pam_unix(sshd:session): session opened for user ubuntu by (uid=0)
+Sep 22 10:54:10 ubuntu-VirtualBox su[2955]: + /dev/pts/0 root:root
+Sep 22 10:54:10 ubuntu-VirtualBox su[2955]: pam_unix(su:session): session opened for user root by ubuntu(uid=0)
+Sep 22 10:54:10 ubuntu-VirtualBox sudo:   ubuntu : TTY=pts/0 ; PWD=/home/ubuntu ; USER=root ; COMMAND=/bin/su
+Sep 22 10:54:10 ubuntu-VirtualBox sudo: pam_unix(sudo:session): session opened for user root by ubuntu(uid=0)
+Sep 22 10:54:28 ubuntu-VirtualBox groupadd[2967]: new group: name=darklord, GID=1001
+Sep 22 10:54:28 ubuntu-VirtualBox useradd[2971]: new user: name=darklord, UID=1001, GID=1001, home=/home/darklord, shell=/bin/bash
+voldemort:x:0:0::/home/voldemort:
