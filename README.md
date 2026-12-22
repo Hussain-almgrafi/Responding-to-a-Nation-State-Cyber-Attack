@@ -1,7 +1,5 @@
 # Responding to a Nation-State Cyber Attack
 
-**Hussain AlMagrafi** · Udacity Security Engineer Nanodegree · Systems Security project
-
 ## Executive summary
 
 In this Udacity lab I investigated a compromised Linux server used to access South Udan’s Tridanium plant. The SSH logs told a short story. Within 31 seconds of logging in the intruder had opened a root session and created a new account.
@@ -10,11 +8,9 @@ ClamAV flagged three files. A YARA rule I wrote picked up a fourth file that con
 
 One account with root privileges remained unexplained. My recommendation was to keep the server isolated pending a trusted rebuild.
 
-[Browse the evidence screenshots](images)
-
 ## 1. Detection
 
-The antivirus scan covered eight files in the Downloads directory. Its signature database was over seven days old. The scan identified ft32, ft64 and wipefs, while SSH-One received an OK verdict. A second pass used a [custom YARA rule](detection/callout-review.yar) matching the embedded string `darkl0rd.com`. SSH-One was the only match among the eight files. That match identifies an indicator in the file. Establishing an outbound connection would require network evidence.
+The antivirus scan covered eight files in the Downloads directory. Its signature database was over seven days old. The scan identified ft32, ft64 and wipefs, while SSH-One received an OK verdict. A second pass used a custom YARA rule matching the embedded string `darkl0rd.com`. SSH-One was the only match among the eight files. That match identifies an indicator in the file. Establishing an outbound connection would require network evidence.
 
 <details>
 <summary>Lab startup and login screenshots</summary>
@@ -28,7 +24,7 @@ The antivirus scan covered eight files in the Downloads directory. Its signature
 
 ## 2. Incident timeline and containment
 
-The archived entries below are dated 22 September 2020. The [event file](mitigation/events.txt) also includes a later lab authentication event from a different address.
+The archived entries below are dated 22 September 2020. The event file also includes a later lab authentication event from a different address.
 
 | Host log time | Observed event |
 | --- | --- |
@@ -37,7 +33,7 @@ The archived entries below are dated 22 September 2020. The [event file](mitigat
 | 10:54:10 | sudo and su recorded a root session. |
 | 10:54:28 | The system created the darklord group and user. |
 
-Investigation associated the remotesec process with TCP port 56565. Follow-up checks recorded removal of darklord and an effective SSH policy of `permitrootlogin no`. The [proposed firewall rule](mitigation/proposed-rule.txt) documents an additional restriction on SSH from the observed source. Its deployment was not verified.
+Investigation associated the remotesec process with TCP port 56565. Follow-up checks recorded removal of darklord and an effective SSH policy of `permitrootlogin no`. The proposed firewall rule documents an additional restriction on SSH from the observed source. Its deployment was not verified.
 
 ### Authentication and host monitoring
 
@@ -60,7 +56,7 @@ Investigation associated the remotesec process with TCP port 56565. Follow-up ch
 
 Apache reported version 2.4.7 on Ubuntu. I configured a dedicated worker account and group, then checked process ownership after restart. The parent process remained root and three workers ran as apache-user under apache-group. The document root belonged to that account. The configuration directory and executable remained root-owned.
 
-The [configuration record](hardening/apache_version_patching.txt) documents the version-disclosure settings. The [HTTP response and process listing](hardening/apache-validation.txt) show the resulting service behavior. Suppressing version disclosure leaves software patching as a separate maintenance task.
+The configuration record documents the version-disclosure settings. The HTTP response and process listing show the resulting service behavior. Suppressing version disclosure leaves software patching as a separate maintenance task.
 
 ### Vulnerability scan
 
