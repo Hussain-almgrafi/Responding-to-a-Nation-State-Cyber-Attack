@@ -76,12 +76,10 @@ The evidence covers the jump host. Impact on plant operations and attribution to
 
 ## Skills summary
 
-The Systems Security course covers the skills below. The sections above document the work completed in this project.
-
 | Area | Skills |
 | --- | --- |
-| Access and data protection | Access management · Mandatory access control · Data security fundamentals · Data encryption |
-| System hardening and isolation | Server hardening strategy · Operating system hardening · Unix OS hardening · Chroot jails |
-| Threat hunting and host monitoring | Threat hunting · Advanced persistent threats · YARA rules · osquery · File integrity monitoring · Host-based intrusion detection systems |
-| Network defense | Firewalls · Intrusion detection systems · Intrusion prevention |
-| Vulnerability management | Vulnerability assessment · Vulnerability scanning · CVE · Cybersecurity advisories · Vulnerability exploitation · Vulnerability patching |
+| Access | Access management · Mandatory access control · Data security fundamentals · Data encryption |
+| Hardening | Server hardening strategy · Operating system hardening · Unix os hardening · Chroot jails |
+| Detection | Threat hunting · Advanced persistent threat · Yara rules · Osquery · File integrity monitoring · Host-based idss |
+| Defense | Firewalls · Intrusion detection systems · Intrusion prevention |
+| Vulnerabilities | Vulnerability assessment · Vulnerability scanning · Cve · Cybersecurity advisories · Vulnerability exploitation · Vulnerability patching |
