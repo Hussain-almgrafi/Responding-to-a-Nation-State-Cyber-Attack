@@ -12,15 +12,7 @@ One account with root privileges remained unexplained. My recommendation was to 
 
 ## Skills summary
 
-[Udacity’s Systems Security project](https://www.udacity.com/course/system-security--cd0631) covers threat detection, mitigation and system hardening. The evidence below shows how I applied those skills.
-
-| Skill | Work sample |
-| --- | --- |
-| Host-based intrusion detection | [Correlated OSSEC alerts with SSH and sudo records to reconstruct the login sequence](mitigation/events.txt) |
-| File analysis and detection engineering | [Tested a custom YARA rule and checked which files matched](detection/YARA-review.txt) |
-| Access control and containment | [Verified account removal and reviewed SSH policy and listening ports](mitigation/containment.txt) |
-| Service hardening | [Checked Apache worker privileges and verified the HTTP response after restart](hardening/apache-validation.txt) |
-| Vulnerability assessment | [Interpreted historical OpenVAS findings and identified which host the report covered](images/OpenVAS-2022-08-25.png) |
+Host-based intrusion detection · YARA rules · Access management · Linux server hardening
 
 [Browse the evidence screenshots](images)
 
