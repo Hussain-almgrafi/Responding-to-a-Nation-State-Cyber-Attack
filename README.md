@@ -1,25 +1,28 @@
 # Responding to a Nation-State Cyber Attack
 
-**Hussain AlMagrafi** · Udacity Security Engineer Nanodegree · Linux incident response lab
+**Hussain AlMagrafi** · Udacity Security Engineer Nanodegree · Systems Security project
 
 ## Executive summary
 
-An SSH alert on the Linux jump host serving South Udan’s Tridanium processing plant opened this Udacity investigation. My first priority was to find out what happened after the password was accepted. The authentication log showed a root session 13 seconds after login. Eighteen seconds later, the intruder created the account `darklord`. The records established privileged access to the jump host. They left the impact on plant operations unresolved.
+South Udan relies on a jump host for access to its Tridanium processing plant. When the host accepted a suspicious SSH login, I followed the account through the authentication log. Within 31 seconds the intruder had opened a root session and created a new account. The evidence placed the compromise on the jump host. Its effect on the plant remained unknown.
 
-The file evidence changed the scope of the investigation. ClamAV flagged three of eight files. A fourth, `SSH-One`, contained a suspicious domain, so I wrote a YARA rule and tested it against all eight. Only `SSH-One` matched. During containment, I verified the removal of `darklord` and confirmed that SSH denied direct root login. After changing the Apache worker identity, I checked both the running processes and the HTTP response to confirm the service still worked.
+I tested a YARA rule against eight files and found a domain in `SSH-One` that the initial antivirus scan had missed. After containment I checked that the unauthorized account was gone and that SSH denied direct root login. Apache still served requests after its workers moved to a dedicated account.
 
-One finding shaped my recovery recommendation. A second account, `voldemort`, held UID 0, giving it the same privileges as root. I recommended keeping the jump host isolated until that account could be explained and the system rebuilt from a trusted image.
+A second account held root privileges. I recommended keeping the host isolated until its owner could be identified and the system rebuilt from a trusted image.
 
-[Browse all lab screenshots](images)
+## Cybersecurity skills demonstrated
 
-## Investigation at a glance
+[Udacity’s Systems Security project](https://www.udacity.com/course/system-security--cd0631) covers threat detection, mitigation and system hardening. The evidence below shows how I applied those skills.
 
-| Question | Finding | Evidence |
-| --- | --- | --- |
-| How did the intrusion progress? | The archived SSH, sudo and account-management events connect one login to root access and account creation. | [Event log](mitigation/events.txt) |
-| What did signature scanning miss? | ClamAV flagged three files. A targeted YARA check identified a fourth file, SSH-One. | [ClamAV report](detection/clamAV_report.txt) · [YARA test](detection/YARA-review.txt) |
-| What changed during containment? | The account check returned “darklord absent.” The captured listener list shows SSH on port 22. | [Containment checks](mitigation/containment.txt) |
-| Did Apache still serve requests after hardening? | The service returned HTTP 200. Worker processes ran as apache-user, and the Server header omitted the version. | [Runtime validation](hardening/apache-validation.txt) |
+| Skill | Work sample |
+| --- | --- |
+| Host-based intrusion detection | [Correlated OSSEC alerts with SSH and sudo records to reconstruct the login sequence](mitigation/events.txt) |
+| File analysis and detection engineering | [Tested a custom YARA rule and checked which files matched](detection/YARA-review.txt) |
+| Access control and containment | [Verified account removal and reviewed SSH policy and listening ports](mitigation/containment.txt) |
+| Service hardening | [Checked Apache worker privileges and verified the HTTP response after restart](hardening/apache-validation.txt) |
+| Vulnerability assessment | [Interpreted historical OpenVAS findings and identified which host the report covered](images/OpenVAS-2022-08-25.png) |
+
+[Browse the evidence screenshots](images)
 
 ## 1. Detection
 
