@@ -10,10 +10,6 @@ ClamAV flagged three files. A YARA rule I wrote picked up a fourth file that con
 
 One account with root privileges remained unexplained. My recommendation was to keep the server isolated pending a trusted rebuild.
 
-## Skills summary
-
-Host-based intrusion detection · YARA rules · Access management · Linux server hardening
-
 [Browse the evidence screenshots](images)
 
 ## 1. Detection
@@ -78,3 +74,14 @@ The lab produced a tested file indicator, a timeline of privilege escalation, co
 
 The evidence covers the jump host. Impact on plant operations and attribution to a specific actor remain unverified. The historical OpenVAS screenshot and the queued scan of the current VM do not establish a completed vulnerability assessment of that VM.
 
+## Skills summary
+
+The Systems Security course covers the skills below. The sections above document the work completed in this project.
+
+| Area | Skills |
+| --- | --- |
+| Access and data protection | Access management · Mandatory access control · Data security fundamentals · Data encryption |
+| System hardening and isolation | Server hardening strategy · Operating system hardening · Unix OS hardening · Chroot jails |
+| Threat hunting and host monitoring | Threat hunting · Advanced persistent threats · YARA rules · osquery · File integrity monitoring · Host-based intrusion detection systems |
+| Network defense | Firewalls · Intrusion detection systems · Intrusion prevention |
+| Vulnerability management | Vulnerability assessment · Vulnerability scanning · CVE · Cybersecurity advisories · Vulnerability exploitation · Vulnerability patching |
