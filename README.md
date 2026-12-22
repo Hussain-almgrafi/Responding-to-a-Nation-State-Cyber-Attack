@@ -1,34 +1,18 @@
 # Responding to a Nation-State Cyber Attack
 
-This is the second project in Udacity’s Security Engineer Nanodegree. In this lab I investigated a compromised Linux server used to access South Udan’s Tridanium plant. My task was to detect the threat, contain unauthorized access and harden the server.
-
-**Latest dated file analysis** · 19 December 2026
-
----
+This is the second project in Udacity’s Security Engineer Nanodegree. In this simulation I investigated a compromised Linux server that provided access to South Udan’s Tridanium processing plant.
 
 ## Executive summary
 
-Within 31 seconds of logging in the intruder had opened a root session and created a new account.
+An alert about failed SSH logins raised a more urgent question. Had anyone gained access? I found a successful login three seconds after a failed attempt on the same connection. The account opened a root session 13 seconds later. By the 31-second mark the intruder had created a new user named `darklord`.
 
-ClamAV flagged three files. A YARA rule I wrote picked up a fourth file that contained a suspicious domain. I then verified that the unauthorized account was gone and direct root login was disabled. After moving Apache workers to a dedicated account I checked that the server still answered an HTTP request.
+I reviewed eight files from the server. ClamAV flagged three of them but marked `SSH-One` as clean. A suspicious domain embedded in that file gave me a way to check the entire directory. I wrote a YARA rule and tested it against all eight files. Only `SSH-One` matched.
 
-One account with root privileges remained unexplained. My recommendation was to keep the server isolated pending a trusted rebuild.
+After removing `darklord` I verified that SSH blocked direct root login. I also moved Apache workers to a dedicated account and confirmed that the web server still answered requests. The records established a compromise of the access server. The impact on plant operations remains unknown.
 
 ---
 
 ## 1. Threat detection
-
-<details>
-<summary>Lab startup and login screenshots</summary>
-
-![VM startup](01-detection/startup.png)
-![Guest boot screen](01-detection/boot.png)
-![Guest display](01-detection/guest.png)
-![Lab login screen](01-detection/login.png)
-
-</details>
-
----
 
 ### 1.1 Scan the Downloads directory
 
@@ -90,11 +74,27 @@ rule SouthUdan_Callout {
 
 ### 1.4 Review the YARA match
 
-The second pass recorded one match in `YARA-review.txt`.
+**YARA test results · 19 December 2026**
 
 ```text
+/home/ubuntu/Downloads/moni.lod: OK
+/home/ubuntu/Downloads/notes.txt: OK
 /home/ubuntu/Downloads/SSH-One: YARA.SouthUdan_Callout.UNOFFICIAL FOUND
+/home/ubuntu/Downloads/gates.lod: OK
+/home/ubuntu/Downloads/ft32: OK
+/home/ubuntu/Downloads/ft64: OK
+/home/ubuntu/Downloads/wipefs: OK
+/home/ubuntu/Downloads/tmplog: OK
+
+----------- SCAN SUMMARY -----------
+Known viruses: 1
+Engine version: 0.100.3
+Scanned directories: 1
+Scanned files: 8
+Infected files: 1
 ```
+
+The match confirms that the string appears in the file. Verifying contact with the domain would require network logs.
 
 ---
 
@@ -106,9 +106,13 @@ The second pass recorded one match in `YARA-review.txt`.
 
 I verified that OSSEC recorded a successful SSH login during the lab. Rule 5715 identified the account as `ubuntu`. I used the archived log for the intrusion timeline.
 
-![OSSEC console](02-mitigation/OSSEC.png)
+**OSSEC dashboard** — The latest events panel shows recent activity on the monitored host.
 
-![OSSEC web console showing recent host events](02-mitigation/OSSEC-live.png)
+![OSSEC dashboard and latest events](02-mitigation/OSSEC-live.png)
+
+**Login verification** — I compared the test login with the authentication log. The lab event came from `192.168.56.102`. The archived connection examined below came from a different address.
+
+![Successful lab login in the Ubuntu authentication log](02-mitigation/Authentication.png)
 
 ---
 
@@ -128,7 +132,12 @@ sshd[2843]: Accepted password for ubuntu from 192.168.56.1 port 58331 ssh2
 | 10:54:10 | sudo and su recorded a root session. |
 | 10:54:28 | The system created the darklord group and user. |
 
-![Authentication capture](02-mitigation/Authentication.png)
+**Archived privilege changes** · `events.txt`
+
+```text
+Sep 22 10:54:10 ubuntu-VirtualBox sudo:   ubuntu : TTY=pts/0 ; PWD=/home/ubuntu ; USER=root ; COMMAND=/bin/su
+Sep 22 10:54:28 ubuntu-VirtualBox useradd[2971]: new user: name=darklord, UID=1001, GID=1001, home=/home/darklord, shell=/bin/bash
+```
 
 ---
 
@@ -151,7 +160,12 @@ iptables -I INPUT 1 -s 192.168.56.1/32 -p tcp --dport 22 -j DROP
 | Process | `remotesec` |
 | Listening port | `56565/tcp` |
 
-![Authentication screen](02-mitigation/auth.png)
+**Account checks** · `containment.txt`
+
+```text
+uid=1001(darklord) gid=1001(darklord) groups=1001(darklord)
+darklord absent
+```
 
 The account check returned `darklord absent` after removal. The captured listener list showed SSH on port 22. I also found a second account named `voldemort` with UID 0.
 
@@ -166,9 +180,9 @@ sudo sshd -T | grep '^permitrootlogin'
 sudo ss -lntp
 ```
 
-![SSH policy capture](02-mitigation/SSH-policy.png)
+![Ubuntu terminal showing the SSH policy and listening sockets](02-mitigation/auth.png)
 
-The recorded value was `permitrootlogin no`.
+The final check shows `PermitRootLogin no` in the configuration and `permitrootlogin no` in the effective policy. The two listener rows show SSH on port 22 for IPv4 and IPv6.
 
 ![Terminal showing the effective SSH root-login policy and listening sockets](02-mitigation/SSH-final.png)
 
@@ -208,6 +222,14 @@ ServerSignature Off
 ### 3.3 Run Apache workers under a dedicated account
 
 I assigned the document root to `apache-user` and `apache-group`. The Apache executable and configuration directory stayed under root ownership.
+
+**Recorded ownership and permissions** · `apache-validation.txt`
+
+```text
+apache-user apache-group 755 /var/www/html
+root root 755 /etc/apache2
+root root 755 /usr/sbin/apache2
+```
 
 **Worker identity in `/etc/apache2/envvars`**
 
@@ -249,14 +271,6 @@ The three workers ran under the dedicated account. Apache returned HTTP 200 and 
 
 ---
 
-## Outcome and remaining questions
-
-The lab produced a tested file indicator, a timeline of privilege escalation, containment checks and a working web service under a dedicated worker identity. One material issue remained open: the archived account listing included a separate UID 0 identity, voldemort. Its origin and authorization require investigation before restoring trust in the host.
-
-The evidence covers the jump host. Impact on plant operations and attribution to a specific actor remain unverified. The historical OpenVAS screenshot and the queued scan of the current VM do not establish a completed vulnerability assessment of that VM.
-
----
-
 ## Skills summary
 
 **Applied in this project** · ClamAV scanning · YARA rule testing · SSH log analysis · Host monitoring with OSSEC · Apache hardening
@@ -270,4 +284,3 @@ The evidence covers the jump host. Impact on plant operations and attribution to
 | Detection | Threat hunting · Advanced persistent threat · Yara rules · Osquery · File integrity monitoring · Host-based idss |
 | Defense | Firewalls · Intrusion detection systems · Intrusion prevention |
 | Vulnerabilities | Vulnerability assessment · Vulnerability scanning · Cve · Cybersecurity advisories · Vulnerability exploitation · Vulnerability patching |
-
