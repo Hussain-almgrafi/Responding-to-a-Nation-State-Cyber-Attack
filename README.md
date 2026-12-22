@@ -1,14 +1,14 @@
 # Responding to a Nation-State Cyber Attack
 
-This is the second project in Udacity’s Security Engineer Nanodegree. In this simulation I investigated a compromised Linux server that provided access to South Udan’s Tridanium processing plant.
+In this simulated nation-state attack, an intruder compromised the Linux server used to access South Udan’s Tridanium processing plant. I investigated how the intruder gained control of the server and what it would take to restore secure access.
 
 ## Executive summary
 
-An alert about failed SSH logins raised a more urgent question. Had anyone gained access? I found a successful login three seconds after a failed attempt on the same connection. The account opened a root session 13 seconds later. By the 31-second mark the intruder had created a new user named `darklord`.
+The first alert flagged failed SSH logins. I traced one of those attempts to a successful sign-in on the same connection three seconds later. Within 31 seconds of signing in, the intruder had gained root access and created an account called `darklord`.
 
-I reviewed eight files from the server. ClamAV flagged three of them but marked `SSH-One` as clean. A suspicious domain embedded in that file gave me a way to check the entire directory. I wrote a YARA rule and tested it against all eight files. Only `SSH-One` matched.
+My review of the server’s Downloads directory uncovered a fourth suspicious file beyond the three flagged by ClamAV. I wrote a YARA rule for a domain embedded in `SSH-One` and tested it against all eight files. Only `SSH-One` matched.
 
-After removing `darklord` I verified that SSH blocked direct root login. I also moved Apache workers to a dedicated account and confirmed that the web server still answered requests. The records established a compromise of the access server. The impact on plant operations remains unknown.
+I removed `darklord` and verified that direct SSH login as root was disabled. I also confirmed that Apache continued serving requests after its workers moved to a dedicated account. A second account still had unexplained root privileges, so I recommended keeping the server isolated pending a trusted rebuild.
 
 ---
 
