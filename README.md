@@ -4,11 +4,11 @@
 
 ## Executive summary
 
-At 10:53:57, the South Udan jump host accepted an SSH password. At 10:54:28, someone created the account `darklord`. I traced the 31 seconds between those events through the authentication log. A root session opened 13 seconds after login, placing privileged access before the account creation.
+An SSH alert on the Linux jump host serving South Udan’s Tridanium processing plant opened this Udacity investigation. My first priority was to find out what happened after the password was accepted. The authentication log showed a root session 13 seconds after login. Eighteen seconds later, the intruder created the account `darklord`. The records established privileged access to the jump host. They left the impact on plant operations unresolved.
 
-ClamAV flagged three of the eight files I examined. One more file, `SSH-One`, contained a domain worth investigating. I wrote a YARA rule for that string and tested it against the same eight files. Only `SSH-One` matched.
+The file evidence changed the scope of the investigation. ClamAV flagged three of eight files. A fourth, `SSH-One`, contained a suspicious domain, so I wrote a YARA rule and tested it against all eight. Only `SSH-One` matched. During containment, I verified the removal of `darklord` and confirmed that SSH denied direct root login. After changing the Apache worker identity, I checked both the running processes and the HTTP response to confirm the service still worked.
 
-After containment, I checked the account list, listening sockets and effective SSH policy. I also verified that Apache served an HTTP request after its workers switched to a dedicated identity. One finding still affected the recovery decision: a second account, `voldemort`, had UID 0. I would keep the host isolated pending an explanation for that account and a trusted rebuild.
+One finding shaped my recovery recommendation. A second account, `voldemort`, held UID 0, giving it the same privileges as root. I recommended keeping the jump host isolated until that account could be explained and the system rebuilt from a trusted image.
 
 [Browse all lab screenshots](images)
 
@@ -82,3 +82,4 @@ The archived Greenbone results for 192.168.56.101 are dated 25 August 2022. The 
 The lab produced a tested file indicator, a timeline of privilege escalation, containment checks and a working web service under a dedicated worker identity. One material issue remained open: the archived account listing included a separate UID 0 identity, voldemort. Its origin and authorization require investigation before restoring trust in the host.
 
 The evidence covers the jump host. Impact on plant operations and attribution to a specific actor remain unverified. The historical OpenVAS screenshot and the queued scan of the current VM do not establish a completed vulnerability assessment of that VM.
+
