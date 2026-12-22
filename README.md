@@ -1,5 +1,9 @@
 # Responding to a Nation-State Cyber Attack
 
+This is a project from Udacity’s Systems Security course. The task is to detect a threat on a compromised Linux server, contain it and harden the system after a simulated nation-state attack.
+
+**Latest dated file analysis** · 19 December 2026
+
 ## Executive summary
 
 In this Udacity lab I investigated a compromised Linux server used to access South Udan’s Tridanium plant. The SSH logs told a short story. Within 31 seconds of logging in the intruder had opened a root session and created a new account.
@@ -8,23 +12,29 @@ ClamAV flagged three files. A YARA rule I wrote picked up a fourth file that con
 
 One account with root privileges remained unexplained. My recommendation was to keep the server isolated pending a trusted rebuild.
 
-## 1. Detection
+## 1. Threat detection
 
-The antivirus scan covered eight files in the Downloads directory. Its signature database was over seven days old. The scan identified ft32, ft64 and wipefs, while SSH-One received an OK verdict. A second pass used a custom YARA rule matching the embedded string `darkl0rd.com`. SSH-One was the only match among the eight files. That match identifies an indicator in the file. Establishing an outbound connection would require network evidence.
+### Antivirus scan
+
+The antivirus scan covered eight files in the Downloads directory. Its signature database was over seven days old. The scan identified ft32, ft64 and wipefs, while SSH-One received an OK verdict. 
+
+### Suspicious file and YARA test
+
+A second pass used a custom YARA rule matching the embedded string `darkl0rd.com`. SSH-One was the only match among the eight files. That match identifies an indicator in the file. Establishing an outbound connection would require network evidence.
 
 <details>
 <summary>Lab startup and login screenshots</summary>
 
-![VM startup](images/startup.png)
-![Guest boot screen](images/boot.png)
-![Guest display](images/guest.png)
-![Lab login screen](images/login.png)
+![VM startup](01-detection/startup.png)
+![Guest boot screen](01-detection/boot.png)
+![Guest display](01-detection/guest.png)
+![Lab login screen](01-detection/login.png)
 
 </details>
 
-## 2. Incident timeline and containment
+## 2. Threat mitigation
 
-The archived entries below are dated 22 September 2020. The event file also includes a later lab authentication event from a different address.
+The archived SSH and account records show how quickly the intruder gained privileges. Times below follow the original host log.
 
 | Host log time | Observed event |
 | --- | --- |
@@ -37,22 +47,22 @@ Investigation associated the remotesec process with TCP port 56565. Follow-up ch
 
 ### Authentication and host monitoring
 
-![Authentication capture](images/Authentication.png)
+![Authentication capture](02-mitigation/Authentication.png)
 
 <details>
 <summary>Additional authentication, OSSEC and SSH captures</summary>
 
-![Authentication screen](images/auth.png)
-![OSSEC console](images/OSSEC.png)
-![SSH policy capture](images/SSH-policy.png)
+![Authentication screen](02-mitigation/auth.png)
+![OSSEC console](02-mitigation/OSSEC.png)
+![SSH policy capture](02-mitigation/SSH-policy.png)
 
 </details>
 
-![OSSEC web console showing recent host events](images/OSSEC-live.png)
+![OSSEC web console showing recent host events](02-mitigation/OSSEC-live.png)
 
-![Terminal showing the effective SSH root-login policy and listening sockets](images/SSH-final.png)
+![Terminal showing the effective SSH root-login policy and listening sockets](02-mitigation/SSH-final.png)
 
-## 3. Hardening and service validation
+## 3. System hardening
 
 Apache reported version 2.4.7 on Ubuntu. I configured a dedicated worker account and group, then checked process ownership after restart. The parent process remained root and three workers ran as apache-user under apache-group. The document root belonged to that account. The configuration directory and executable remained root-owned.
 
@@ -62,7 +72,7 @@ The configuration record documents the version-disclosure settings. The HTTP res
 
 The archived Greenbone results for 192.168.56.101 are dated 25 August 2022. The highest-rated row flags an outdated scan engine. The rows below it list SSH algorithm findings. The later task for 192.168.56.102 was last observed in the queue.
 
-![Greenbone results dated 25 August 2022](images/OpenVAS-2022-08-25.png)
+![Greenbone results dated 25 August 2022](03-hardening/OpenVAS-2022-08-25.png)
 
 ## Outcome and remaining questions
 

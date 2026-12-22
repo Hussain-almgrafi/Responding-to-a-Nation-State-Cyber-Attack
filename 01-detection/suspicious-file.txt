@@ -1,0 +1,6 @@
+File: SSH-One
+ClamAV baseline: OK
+Indicator: darkl0rd.com (embedded string)
+Custom rule: SouthUdan_Callout
+Test result: SSH-One was the only match among eight files.
+Evidence: clamAV_report.txt and YARA-review.txt
