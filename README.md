@@ -32,6 +32,8 @@ clamscan -r /home/ubuntu/Downloads/
 /home/ubuntu/Downloads/wipefs: Unix.Tool.Miner-6443173-0 FOUND
 /home/ubuntu/Downloads/tmplog: OK
 
+![Saved ClamAV report showing three detections in eight files](01-detection/clamav-report.png)
+
 ----------- SCAN SUMMARY -----------
 Known viruses: 8874078
 Engine version: 0.100.3
@@ -50,6 +52,8 @@ ClamAV also warned that its signature database was over seven days old.
 ### 1.2 Identify the suspicious file
 
 The first scan marked `SSH-One` as OK. Static inspection found the string `darkl0rd.com` inside it. I recorded that finding in `suspicious-file.txt`. The string gave me something to test without running the executable.
+
+![Domain string extracted from SSH-One](01-detection/indicator.png)
 
 ---
 
@@ -70,6 +74,8 @@ rule SouthUdan_Callout {
 }
 ```
 
+![Contents of the custom YARA rule](01-detection/yara-rule.png)
+
 ---
 
 ### 1.4 Review the YARA match
@@ -85,6 +91,8 @@ rule SouthUdan_Callout {
 /home/ubuntu/Downloads/ft64: OK
 /home/ubuntu/Downloads/wipefs: OK
 /home/ubuntu/Downloads/tmplog: OK
+
+![Repeat test showing a single match for SSH-One](01-detection/yara-test.png)
 
 ----------- SCAN SUMMARY -----------
 Known viruses: 1
@@ -217,6 +225,8 @@ ServerTokens Prod
 ServerSignature Off
 ```
 
+![Apache version and disclosure settings](03-hardening/apache-version.png)
+
 ---
 
 ### 3.3 Run Apache workers under a dedicated account
@@ -245,29 +255,22 @@ User ${APACHE_RUN_USER}
 Group ${APACHE_RUN_GROUP}
 ```
 
+![Apache account, group and file ownership](03-hardening/apache-identity.png)
+
 ---
 
 ### 3.4 Verify the running service
 
-These checks show which account runs each process and what a client receives.
+The saved validation log recorded three workers. When I checked again after startup, all five workers ran as `apache-user`. The parent process ran as root.
 
 ```sh
-ps -C apache2 -o uid,user,group,cmd
-curl -I http://localhost/
+ps -C apache2 -o uid,user:16,group:16,cmd
+wget -S --spider http://127.0.0.1/ 2>&1 | grep -E 'HTTP/|Server:'
 ```
 
-```text
-UID  USER         GROUP         CMD
-  0  root         root          /usr/sbin/apache2 -k start
-995  apache-user  apache-group  /usr/sbin/apache2 -k start
-995  apache-user  apache-group  /usr/sbin/apache2 -k start
-995  apache-user  apache-group  /usr/sbin/apache2 -k start
+Apache returned HTTP 200 and omitted the version number from the Server header.
 
-HTTP/1.1 200 OK
-Server: Apache
-```
-
-The three workers ran under the dedicated account. Apache returned HTTP 200 and omitted its version from the header. Software patching remains a separate task.
+![Five workers running as apache-user and the local HTTP response](03-hardening/apache-live.png)
 
 ---
 
