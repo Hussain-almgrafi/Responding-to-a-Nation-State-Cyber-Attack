@@ -4,13 +4,13 @@
 
 ## Executive summary
 
-South Udan relies on a jump host for access to its Tridanium processing plant. When the host accepted a suspicious SSH login, I followed the account through the authentication log. Within 31 seconds the intruder had opened a root session and created a new account. The evidence placed the compromise on the jump host. Its effect on the plant remained unknown.
+In this Udacity lab I investigated a compromised Linux server used to access South Udan’s Tridanium plant. The SSH logs told a short story. Within 31 seconds of logging in the intruder had opened a root session and created a new account.
 
-I tested a YARA rule against eight files and found a domain in `SSH-One` that the initial antivirus scan had missed. After containment I checked that the unauthorized account was gone and that SSH denied direct root login. Apache still served requests after its workers moved to a dedicated account.
+ClamAV flagged three files. A YARA rule I wrote picked up a fourth file that contained a suspicious domain. I then verified that the unauthorized account was gone and direct root login was disabled. After moving Apache workers to a dedicated account I checked that the server still answered an HTTP request.
 
-A second account held root privileges. I recommended keeping the host isolated until its owner could be identified and the system rebuilt from a trusted image.
+One account with root privileges remained unexplained. My recommendation was to keep the server isolated pending a trusted rebuild.
 
-## Cybersecurity skills demonstrated
+## Skills summary
 
 [Udacity’s Systems Security project](https://www.udacity.com/course/system-security--cd0631) covers threat detection, mitigation and system hardening. The evidence below shows how I applied those skills.
 
